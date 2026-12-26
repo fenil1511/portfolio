@@ -84,7 +84,7 @@ export const Window = memo(function Window({
         y: dy,
         scaleX: Math.max(0.22, scaleX),
         scaleY: Math.max(0.22, scaleY),
-        opacity: 0.6,
+        opacity: 1,
         visibility: 'visible',
         transformOrigin: 'center center',
       },
@@ -111,6 +111,9 @@ export const Window = memo(function Window({
       tween.kill()
       if (timelineRef.current === tween) {
         timelineRef.current = null
+      }
+      if (!wasClosingRef.current && !wasMinimizedRef.current) {
+        gsap.set(el, { clearProps: 'transform,opacity,visibility' })
       }
     }
   }, [app.fallbackOrigin, app.id, killActiveMotion])
@@ -297,7 +300,7 @@ export const Window = memo(function Window({
           scaleX: 0.08,
           scaleY: 0.1,
           skewX,
-          opacity: 0.35,
+          opacity: 0.9,
           visibility: 'visible',
         },
         {
@@ -306,7 +309,7 @@ export const Window = memo(function Window({
           scaleX: 0.8,
           scaleY: 0.9,
           skewX: skewX * 0.4,
-          opacity: 0.96,
+          opacity: 1,
           duration: 0.15,
           ease: 'power2.out',
         },
@@ -326,6 +329,9 @@ export const Window = memo(function Window({
         tl.kill()
         if (timelineRef.current === tl) {
           timelineRef.current = null
+        }
+        if (!windowState.isClosing) {
+          gsap.set(el, { clearProps: 'transform,opacity,visibility' })
         }
       }
     }

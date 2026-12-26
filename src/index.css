@@ -316,7 +316,6 @@
 
 /* Lighter blur on small mobile devices for smooth 60fps performance */
 @media (max-width: 639px) {
-  .glass-window,
   .glass-popover,
   .glass-menubar,
   .glass-dock {
