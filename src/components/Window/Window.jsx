@@ -508,8 +508,8 @@ export const Window = memo(function Window({
           if (!isInert) onToggleMaximize(app.id)
         }}
         className={`relative flex h-12 shrink-0 touch-none items-center justify-between border-b px-4 ${isFocused
-            ? 'border-indigo-200/12 bg-gradient-to-b from-[#171d2e]/96 to-[#121622]/96'
-            : 'border-white/[0.07] bg-[#101420]/95'
+            ? 'border-indigo-200/12 bg-gradient-to-b from-[#171d2e] to-[#121728]'
+            : 'border-white/[0.07] bg-[#0e1320]'
           } ${windowState.isMaximized ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       >
         {/* Subtle primary-accent focus indicator along top edge of active window */}
@@ -574,7 +574,7 @@ export const Window = memo(function Window({
         <div className="w-16 shrink-0" aria-hidden="true" />
       </div>
 
-      <div className="window-content relative min-h-0 flex-1 overflow-y-auto">
+      <div className="window-content relative min-h-0 flex-1 overflow-y-auto bg-[#0f172a]">
         <AppComponent
           app={app}
           onOpenApp={onOpenApp}

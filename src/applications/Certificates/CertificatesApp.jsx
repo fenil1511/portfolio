@@ -83,7 +83,7 @@ export function CertificatesApp({ payload, payloadNonce = 0 }) {
         className="flex h-full min-h-0 flex-col overflow-x-hidden text-[#F1F5F9]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#121622]/90 px-4 py-3 backdrop-blur-xl sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#121622] px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

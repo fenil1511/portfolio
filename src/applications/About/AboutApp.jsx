@@ -187,7 +187,7 @@ export function AboutApp({ onOpenApp }) {
       </div>
 
       {/* Pinned footer bar — always visible in windowed and maximized modes */}
-      <footer className="shrink-0 border-t border-white/10 bg-[#121622]/85 px-5 py-3 backdrop-blur-xl sm:px-9 sm:py-3.5">
+      <footer className="shrink-0 border-t border-white/10 bg-[#121622] px-5 py-3 sm:px-9 sm:py-3.5">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-[#CBD5E1]">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />

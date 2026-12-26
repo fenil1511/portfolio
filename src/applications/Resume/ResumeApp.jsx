@@ -48,7 +48,7 @@ export function ResumeApp() {
       onClick={(event) => event.stopPropagation()}
     >
       {/* Compact document viewer toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#121622]/85 px-3 py-2 backdrop-blur-xl sm:gap-2.5 sm:px-4 sm:py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#121622] px-3 py-2 sm:gap-2.5 sm:px-4 sm:py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-4 w-4 shrink-0 text-[#38BDF8]" strokeWidth={1.8} />
           <span className="truncate text-[12.5px] font-medium text-[#F1F5F9]" title={resumeFile.name}>
@@ -129,7 +129,7 @@ export function ResumeApp() {
       </div>
 
       {/* Scrollable document viewer */}
-      <div className="window-content relative min-h-0 flex-1 overflow-auto bg-[#090B10]/90 p-2.5 sm:p-6">
+      <div className="window-content relative min-h-0 flex-1 overflow-auto bg-[#090B10] p-2.5 sm:p-6">
         {pageCount > 0 ? (
           <div
             className="mx-auto flex flex-col items-center gap-5 transition-[width] duration-150 ease-out"

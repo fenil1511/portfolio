@@ -156,7 +156,7 @@ export function SkillsApp() {
                     return (
                       <div
                         key={skill.name}
-                        className="flex items-center gap-3.5 rounded-xl border border-white/[0.06] bg-[#121622]/95 px-3.5 py-3 transition-colors hover:border-white/14 hover:bg-[#151a2a]"
+                        className="flex items-center gap-3.5 rounded-xl border border-white/[0.06] bg-[#121622] px-3.5 py-3 transition-colors hover:border-white/14 hover:bg-[#151a2a]"
                       >
                         {skill.logo ? (
                           <div
