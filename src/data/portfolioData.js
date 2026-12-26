@@ -23,8 +23,8 @@ export const SOCIAL_LINKS = {
     url: 'https://github.com/fenil1511',
   },
   linkedin: {
-    handle: 'in/fenil-patel',
-    url: 'https://www.linkedin.com/in/fenil-patel/',
+    handle: 'in/fenil-patel-',
+    url: 'https://www.linkedin.com/in/fenil-patel-/',
   },
   whatsapp: {
     displayNumber: '+91 9016468138',

@@ -11,9 +11,10 @@ const DOCK_ITEMS = [
 ]
 
 const BASE_SCALE = 1
-const MAX_SCALE = 1.24
-const MAX_LIFT = -7
-const INFLUENCE_RANGE = 165
+const MAX_SCALE = 1.3
+const MAX_LIFT = -9
+const MAX_SPREAD = 14
+const INFLUENCE_RANGE = 175
 
 export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockClick }) {
   const navRef = useRef(null)
@@ -69,9 +70,10 @@ export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockCl
         const el = currentRefs[item.id]
         if (!el) return
         setters[item.id] = {
-          scaleX: gsap.quickTo(el, 'scaleX', { duration: 0.2, ease: 'power3.out' }),
-          scaleY: gsap.quickTo(el, 'scaleY', { duration: 0.2, ease: 'power3.out' }),
-          y: gsap.quickTo(el, 'y', { duration: 0.2, ease: 'power3.out' }),
+          scaleX: gsap.quickTo(el, 'scaleX', { duration: 0.22, ease: 'power3.out' }),
+          scaleY: gsap.quickTo(el, 'scaleY', { duration: 0.22, ease: 'power3.out' }),
+          x: gsap.quickTo(el, 'x', { duration: 0.24, ease: 'power3.out' }),
+          y: gsap.quickTo(el, 'y', { duration: 0.22, ease: 'power3.out' }),
         }
       })
       quickSettersRef.current = setters
@@ -107,24 +109,30 @@ export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockCl
     if (pointerX === null || isTouchRef.current) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    dockEntries.forEach((item) => {
-      const setter = quickSettersRef.current[item.id]
+    // Compute smooth magnification + natural horizontal neighbor spread
+    const influences = dockEntries.map((item) => {
       const centerX = baseCentersRef.current[item.id]
-      if (!setter || centerX === undefined) return
-
+      if (centerX === undefined) return { item, eased: 0, centerX: 0 }
       const distance = Math.abs(pointerX - centerX)
-      if (distance < INFLUENCE_RANGE) {
-        const t = 1 - distance / INFLUENCE_RANGE
-        const eased = Math.cos(((1 - t) * Math.PI) / 2)
-        const nextScale = BASE_SCALE + (MAX_SCALE - BASE_SCALE) * eased
-        setter.scaleX(nextScale)
-        setter.scaleY(nextScale)
-        setter.y(MAX_LIFT * eased)
-      } else {
-        setter.scaleX(BASE_SCALE)
-        setter.scaleY(BASE_SCALE)
-        setter.y(0)
-      }
+      if (distance >= INFLUENCE_RANGE) return { item, eased: 0, centerX }
+      const t = 1 - distance / INFLUENCE_RANGE
+      const eased = Math.cos(((1 - t) * Math.PI) / 2)
+      return { item, eased, centerX }
+    })
+
+    influences.forEach(({ item, eased, centerX }) => {
+      const setter = quickSettersRef.current[item.id]
+      if (!setter) return
+
+      const nextScale = BASE_SCALE + (MAX_SCALE - BASE_SCALE) * eased
+      // Push neighboring icons subtly away from the cursor so enlarged icons have breathing room
+      const offsetDir = centerX === 0 ? 0 : Math.max(-1, Math.min(1, (centerX - pointerX) / (INFLUENCE_RANGE * 0.55)))
+      const pushX = offsetDir * Math.sin(eased * Math.PI) * MAX_SPREAD
+
+      setter.scaleX(nextScale)
+      setter.scaleY(nextScale)
+      setter.x(pushX)
+      setter.y(MAX_LIFT * eased)
     })
   }, [dockEntries])
 
@@ -158,6 +166,7 @@ export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockCl
       if (!setter) return
       setter.scaleX(BASE_SCALE)
       setter.scaleY(BASE_SCALE)
+      setter.x(0)
       setter.y(0)
     })
   }, [dockEntries])
@@ -213,7 +222,7 @@ export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockCl
         onPointerEnter={handleNavPointerEnter}
         onPointerMove={handleNavPointerMove}
         onPointerLeave={handleNavPointerLeave}
-        className="glass-dock pointer-events-auto flex w-full max-w-[390px] items-end justify-between gap-0.5 rounded-[20px] px-1.5 py-1.5 sm:w-auto sm:max-w-full sm:justify-center sm:gap-2 sm:overflow-visible sm:rounded-[22px] sm:px-4 sm:py-2.5"
+        className="glass-dock pointer-events-auto relative flex w-full max-w-[390px] items-end justify-between gap-0.5 rounded-[20px] px-1.5 py-1.5 sm:w-auto sm:max-w-full sm:justify-center sm:gap-2 sm:overflow-visible sm:rounded-[22px] sm:px-4 sm:py-2.5"
       >
         {dockEntries.map((item) => {
           const Icon = item.icon
@@ -254,12 +263,12 @@ export const Dock = memo(function Dock({ apps, windows, activeWindowId, onDockCl
               aria-pressed={isActive}
               aria-label={`${item.label}${isOpen && !isClosing ? (isMinimized ? ' (minimized)' : ' (open)') : ''}`}
               style={{ transformOrigin: 'bottom center' }}
-              className={`dock-label relative flex min-h-[48px] min-w-0 flex-1 shrink flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,box-shadow] duration-150 will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65 sm:min-h-0 sm:min-w-[68px] sm:flex-none sm:shrink-0 sm:gap-1 sm:rounded-2xl sm:px-3 sm:py-2 ${buttonStateClasses}`}
+              className={`dock-label relative flex min-h-[48px] min-w-0 flex-1 shrink flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 transition-[background-color,color,box-shadow] duration-150 will-change-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65 sm:min-h-0 sm:min-w-[68px] sm:flex-none sm:shrink-0 sm:gap-1 sm:rounded-2xl sm:px-3 sm:py-2 sm:active:scale-100 ${buttonStateClasses}`}
             >
               {/* Floating macOS-style label tooltip above hovered icon on desktop */}
               <span
                 aria-hidden="true"
-                className={`glass-tooltip pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#F1F5F9] shadow-lg transition-all duration-150 sm:block ${
+                className={`glass-tooltip pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#F1F5F9] shadow-lg transition-all duration-150 sm:block ${
                   isHovered && !isTouchDevice
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-1 opacity-0'

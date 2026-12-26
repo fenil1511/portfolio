@@ -508,8 +508,8 @@ export const Window = memo(function Window({
           if (!isInert) onToggleMaximize(app.id)
         }}
         className={`relative flex h-12 shrink-0 touch-none items-center justify-between border-b px-4 ${isFocused
-            ? 'border-indigo-200/12 bg-gradient-to-b from-[#171d2e]/92 to-[#121622]/90'
-            : 'border-white/[0.06] bg-[#121622]/72'
+            ? 'border-indigo-200/12 bg-gradient-to-b from-[#171d2e]/96 to-[#121622]/96'
+            : 'border-white/[0.07] bg-[#101420]/95'
           } ${windowState.isMaximized ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       >
         {/* Subtle primary-accent focus indicator along top edge of active window */}
