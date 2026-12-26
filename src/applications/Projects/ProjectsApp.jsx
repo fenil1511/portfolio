@@ -20,11 +20,11 @@ export function ProjectsApp({ onOpenApp }) {
 
   return (
     <div
-      className="window-content h-full min-h-0 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-6 text-[#F1F5F9] sm:px-7 sm:pt-7 sm:pb-24"
+      className="window-content h-full min-h-0 overflow-x-hidden overflow-y-auto px-5 pt-5 pb-24 text-[#F1F5F9] sm:px-9 sm:pt-8 sm:pb-24"
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="max-w-6xl mx-auto w-full space-y-4 sm:space-y-5">
-        <div className="flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-7">
+        <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-[#F1F5F9] sm:text-xl">
               Data Analytics Projects
@@ -58,12 +58,12 @@ export function ProjectsApp({ onOpenApp }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
           {filteredProjects.map((project) => (
             <article
               key={project.id}
               data-launch-origin={`project-card-${project.id}`}
-              className="surface-card surface-card-hover group flex h-full flex-col justify-between rounded-2xl p-5"
+              className="surface-card surface-card-hover group flex h-full flex-col justify-between rounded-2xl p-5 sm:p-6"
             >
               <div className="w-full">
                 {/* Renders only when a genuine screenshot asset is provided */}
@@ -91,15 +91,15 @@ export function ProjectsApp({ onOpenApp }) {
                   </div>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+                <p className="mt-3.5 text-sm leading-relaxed text-[#CBD5E1]">
                   {project.shortSummary}
                 </p>
 
-                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {project.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="chip-neutral rounded-full px-2.5 py-0.5 text-[11.5px] font-medium"
+                      className="chip-neutral rounded-full px-3 py-1 text-[11.5px] font-medium"
                     >
                       {tech}
                     </span>
@@ -107,7 +107,7 @@ export function ProjectsApp({ onOpenApp }) {
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3.5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.08] pt-4">
                 <button
                   type="button"
                   onClick={(event) => handleOpenProject(event, project.id)}
@@ -137,7 +137,7 @@ export function ProjectsApp({ onOpenApp }) {
         </div>
 
         {/* GitHub profile CTA section */}
-        <section className="surface-card flex flex-col items-start justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:p-6">
+        <section className="surface-card flex flex-col items-start justify-between gap-5 rounded-2xl p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex items-start gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#090B10] text-[#F1F5F9] shadow-md">
               <GitHubIcon className="h-6 w-6" />

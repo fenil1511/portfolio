@@ -479,8 +479,14 @@ export const Window = memo(function Window({
       aria-label={app.title}
       style={geometryStyle}
       onFocusCapture={(event) => {
-        if (isInert && event.target instanceof HTMLElement) {
-          event.target.blur()
+        if (isInert) {
+          if (event.target instanceof HTMLElement) {
+            event.target.blur()
+          }
+          return
+        }
+        if (!isFocused) {
+          onFocus(app.id)
         }
       }}
       onPointerDown={(event) => {

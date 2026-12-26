@@ -28,9 +28,10 @@ const getClampedGeometry = (defaultSize, cascadeIndex) => {
   const width = Math.min(defaultSize.width, maxWidth)
   const height = Math.min(defaultSize.height, maxHeight)
 
-  const step = (cascadeIndex % 6) * 28
-  const baseX = Math.round((vw - width) / 2 - 40 + step)
-  const baseY = Math.round((vh - DOCK_SAFE_HEIGHT + MENU_BAR_HEIGHT - height) / 2 - 20 + step)
+  const stepX = (cascadeIndex % 6) * 42
+  const stepY = (cascadeIndex % 6) * 34
+  const baseX = Math.round((vw - width) / 2 - 70 + stepX)
+  const baseY = Math.round((vh - DOCK_SAFE_HEIGHT + MENU_BAR_HEIGHT - height) / 2 - 48 + stepY)
 
   const x = Math.max(VIEWPORT_PADDING, Math.min(baseX, vw - width - VIEWPORT_PADDING))
   const y = Math.max(MENU_BAR_HEIGHT + 8, Math.min(baseY, vh - DOCK_SAFE_HEIGHT - 44))
@@ -93,8 +94,16 @@ export function useWindowManager(appsById) {
   const cascadeRef = useRef(0)
   const payloadNonceRef = useRef(0)
 
-  const nextZ = useCallback(() => {
-    zCounterRef.current += 1
+  const nextZ = useCallback((windowsMap = null) => {
+    let highest = zCounterRef.current
+    if (windowsMap) {
+      for (const win of Object.values(windowsMap)) {
+        if (typeof win?.zIndex === 'number' && win.zIndex > highest) {
+          highest = win.zIndex
+        }
+      }
+    }
+    zCounterRef.current = highest + 1
     return zCounterRef.current
   }, [])
 
@@ -139,7 +148,7 @@ export function useWindowManager(appsById) {
               launchOrigin: resolvedOrigin ?? existing.launchOrigin ?? null,
               payload: hasPayload ? payload : existing.payload ?? null,
               payloadNonce: nextNonce,
-              zIndex: isAlreadyFront ? existing.zIndex : nextZ(),
+              zIndex: isAlreadyFront ? existing.zIndex : nextZ(prev),
             },
           }
         }
@@ -161,7 +170,7 @@ export function useWindowManager(appsById) {
             launchOrigin: resolvedOrigin,
             payload: hasPayload ? payload : null,
             payloadNonce: nextNonce,
-            zIndex: nextZ(),
+            zIndex: nextZ(prev),
           },
         }
       })
@@ -185,7 +194,7 @@ export function useWindowManager(appsById) {
             ...target,
             isMinimized: false,
             launchOrigin: originHint ?? target.launchOrigin ?? null,
-            zIndex: nextZ(),
+            zIndex: nextZ(prev),
           },
         }
       })
@@ -250,7 +259,7 @@ export function useWindowManager(appsById) {
         const target = prev[appId]
         if (!target || target.isClosing) return prev
 
-        const zIndex = nextZ()
+        const zIndex = nextZ(prev)
         if (target.isMaximized) {
           const fallback = getClampedGeometry(
             appsById[appId]?.defaultSize ?? { width: 720, height: 480 },
@@ -392,7 +401,7 @@ export function useWindowManager(appsById) {
             ...target,
             isMinimized: false,
             position: { x, y },
-            zIndex: nextZ(),
+            zIndex: nextZ(prev),
           },
         }
       })
@@ -411,6 +420,7 @@ export function useWindowManager(appsById) {
         const app = appsById[id]
         const geometry = getClampedGeometry(app?.defaultSize ?? win.size, cascadeIndex)
         cascadeIndex += 1
+        const nextZIndex = nextZ(next)
         next[id] = {
           ...win,
           isMinimized: false,
@@ -418,7 +428,7 @@ export function useWindowManager(appsById) {
           position: { x: geometry.x, y: geometry.y },
           size: { width: geometry.width, height: geometry.height },
           restoreBounds: null,
-          zIndex: nextZ(),
+          zIndex: nextZIndex,
         }
       })
       return next
@@ -454,6 +464,7 @@ export function useWindowManager(appsById) {
         const x = rowStartX + col * (tileWidth + gap)
         const y = top + row * (tileHeight + gap)
 
+        const nextZIndex = nextZ(next)
         next[id] = {
           ...win,
           isMinimized: false,
@@ -461,7 +472,7 @@ export function useWindowManager(appsById) {
           position: { x, y },
           size: { width: Math.max(260, tileWidth), height: Math.max(220, tileHeight) },
           restoreBounds: null,
-          zIndex: nextZ(),
+          zIndex: nextZIndex,
         }
       })
       return next

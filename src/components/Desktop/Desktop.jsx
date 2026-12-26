@@ -172,6 +172,7 @@ function resolveAllCells(cells, metrics) {
 function DesktopShortcut({
   id,
   label,
+  href = null,
   position,
   cellWidth,
   isSelected,
@@ -186,6 +187,7 @@ function DesktopShortcut({
   children,
 }) {
   const dragRef = useRef(null)
+  const suppressNextClickRef = useRef(false)
 
   const handlePointerDown = (event) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return
@@ -233,43 +235,40 @@ function DesktopShortcut({
     }
 
     if (wasDragged) {
+      suppressNextClickRef.current = true
       onDragEnd(id, cancelled ? null : finalPos)
-    } else if (!cancelled) {
-      onOpen(id, `desktop-${id}`)
+    } else if (!cancelled && !href) {
+      onOpen?.(id, `desktop-${id}`)
     }
+  }
+
+  const handleLinkClick = (event) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false
+      event.preventDefault()
+      return
+    }
+    event.stopPropagation()
   }
 
   const handleKeyDown = (event) => {
+    if (href) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      onOpen(id, `desktop-${id}`)
+      onOpen?.(id, `desktop-${id}`)
     }
   }
 
-  return (
-    <button
-      type="button"
-      data-startup-item
-      data-launch-origin={`desktop-${id}`}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={(event) => finishPointer(event, false)}
-      onPointerCancel={(event) => finishPointer(event, true)}
-      onKeyDown={handleKeyDown}
-      aria-label={`Open ${label}`}
-      style={{
-        left: position.x,
-        top: position.y,
-        width: cellWidth,
-      }}
-      className={`group fixed flex touch-none flex-col items-center gap-1.5 rounded-xl px-1.5 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65 ${
-        isDragging
-          ? 'z-[8] scale-[1.06] cursor-grabbing opacity-95 transition-opacity duration-150'
-          : isSelected
-            ? 'z-[6] cursor-grab transition-[left,top,opacity,transform] duration-200 ease-out'
-            : 'z-[5] cursor-grab transition-[left,top,opacity,transform] duration-200 ease-out'
-      } ${isDimmed && !isDragging && !isSelected ? 'opacity-65 hover:opacity-100' : 'opacity-100'}`}
-    >
+  const sharedClassName = `group fixed flex touch-none flex-col items-center gap-1.5 rounded-xl px-1.5 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65 ${
+    isDragging
+      ? 'z-[8] scale-[1.06] cursor-grabbing opacity-95 transition-opacity duration-150'
+      : isSelected
+        ? 'z-[6] cursor-grab transition-[left,top,opacity,transform] duration-200 ease-out'
+        : 'z-[5] cursor-grab transition-[left,top,opacity,transform] duration-200 ease-out'
+  } ${isDimmed && !isDragging && !isSelected ? 'opacity-65 hover:opacity-100' : 'opacity-100'}`
+
+  const innerContent = (
+    <>
       <div
         className={`pointer-events-none flex h-14 w-16 items-center justify-center overflow-visible transition-transform duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
           isDragging
@@ -288,6 +287,55 @@ function DesktopShortcut({
       >
         {label}
       </span>
+    </>
+  )
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        draggable={false}
+        data-startup-item
+        data-launch-origin={`desktop-${id}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(event) => finishPointer(event, false)}
+        onPointerCancel={(event) => finishPointer(event, true)}
+        onClick={handleLinkClick}
+        aria-label={`Open ${label}`}
+        style={{
+          left: position.x,
+          top: position.y,
+          width: cellWidth,
+        }}
+        className={sharedClassName}
+      >
+        {innerContent}
+      </a>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      data-startup-item
+      data-launch-origin={`desktop-${id}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={(event) => finishPointer(event, false)}
+      onPointerCancel={(event) => finishPointer(event, true)}
+      onKeyDown={handleKeyDown}
+      aria-label={`Open ${label}`}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: cellWidth,
+      }}
+      className={sharedClassName}
+    >
+      {innerContent}
     </button>
   )
 }
@@ -517,10 +565,6 @@ export function Desktop({
     [getOccupiedExcept, gridMetrics],
   )
 
-  const handleExternalOpen = useCallback((url) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }, [])
-
   const getShortcutPosition = (id) => {
     if (dragState?.id === id) return dragState.pos
     return cellToPixel(shortcutCells[id], gridMetrics)
@@ -726,12 +770,13 @@ export function Desktop({
                 Links
               </span>
               <div className="flex w-full items-center justify-center gap-5">
-              <button
-                type="button"
+              <a
+                href={SOCIAL_LINKS.github.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-launch-origin="desktop-github"
-                onClick={() => handleExternalOpen(SOCIAL_LINKS.github.url)}
                 aria-label="Open GitHub"
-                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95"
+                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-white/18 bg-gradient-to-b from-[#24292f] to-[#0d1117] text-white shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
                   <GitHubIcon className="h-6 w-6" />
@@ -739,14 +784,15 @@ export function Desktop({
                 <span className="text-[11px] font-medium text-[#F1F5F9]/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                   GitHub
                 </span>
-              </button>
+              </a>
 
-              <button
-                type="button"
+              <a
+                href={SOCIAL_LINKS.linkedin.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-launch-origin="desktop-linkedin"
-                onClick={() => handleExternalOpen(SOCIAL_LINKS.linkedin.url)}
                 aria-label="Open LinkedIn"
-                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95"
+                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-white/22 bg-gradient-to-b from-[#0b73db] to-[#084c91] text-white shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
                   <LinkedInIcon className="h-6 w-6" />
@@ -754,14 +800,15 @@ export function Desktop({
                 <span className="text-[11px] font-medium text-[#F1F5F9]/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                   LinkedIn
                 </span>
-              </button>
+              </a>
 
-              <button
-                type="button"
+              <a
+                href={SOCIAL_LINKS.whatsapp.url}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-launch-origin="desktop-whatsapp"
-                onClick={() => handleExternalOpen(SOCIAL_LINKS.whatsapp.url)}
                 aria-label="Open WhatsApp"
-                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95"
+                className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl p-1 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/65"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-white/22 bg-gradient-to-b from-[#2be06f] to-[#199e4b] text-white shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
                   <WhatsAppIcon className="h-6 w-6" />
@@ -769,7 +816,7 @@ export function Desktop({
                 <span className="text-[11px] font-medium text-[#F1F5F9]/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                   WhatsApp
                 </span>
-              </button>
+              </a>
               </div>
             </div>
           </div>
@@ -823,6 +870,7 @@ export function Desktop({
         <DesktopShortcut
           id="github"
           label="GitHub"
+          href={SOCIAL_LINKS.github.url}
           position={getShortcutPosition('github')}
           cellWidth={gridMetrics.cellW}
           isSelected={selectedShortcutId === 'github'}
@@ -832,7 +880,6 @@ export function Desktop({
           onDragStart={handleDragStart}
           onDragMove={handleDragMove}
           onDragEnd={handleDragEnd}
-          onOpen={() => handleExternalOpen(SOCIAL_LINKS.github.url)}
         >
           <div className="flex h-[50px] w-[50px] items-center justify-center rounded-[13px] border border-white/18 bg-gradient-to-b from-[#24292f] to-[#0d1117] text-white shadow-[0_8px_18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] sm:h-[52px] sm:w-[52px]">
             <GitHubIcon className="h-8 w-8 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] sm:h-[34px] sm:w-[34px]" />
@@ -842,6 +889,7 @@ export function Desktop({
         <DesktopShortcut
           id="linkedin"
           label="LinkedIn"
+          href={SOCIAL_LINKS.linkedin.url}
           position={getShortcutPosition('linkedin')}
           cellWidth={gridMetrics.cellW}
           isSelected={selectedShortcutId === 'linkedin'}
@@ -851,7 +899,6 @@ export function Desktop({
           onDragStart={handleDragStart}
           onDragMove={handleDragMove}
           onDragEnd={handleDragEnd}
-          onOpen={() => handleExternalOpen(SOCIAL_LINKS.linkedin.url)}
         >
           <div className="flex h-[50px] w-[50px] items-center justify-center rounded-[13px] border border-white/22 bg-gradient-to-b from-[#0b73db] to-[#084c91] text-white shadow-[0_8px_18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.28)] sm:h-[52px] sm:w-[52px]">
             <LinkedInIcon className="h-7 w-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] sm:h-[30px] sm:w-[30px]" />
@@ -861,6 +908,7 @@ export function Desktop({
         <DesktopShortcut
           id="whatsapp"
           label="WhatsApp"
+          href={SOCIAL_LINKS.whatsapp.url}
           position={getShortcutPosition('whatsapp')}
           cellWidth={gridMetrics.cellW}
           isSelected={selectedShortcutId === 'whatsapp'}
@@ -870,7 +918,6 @@ export function Desktop({
           onDragStart={handleDragStart}
           onDragMove={handleDragMove}
           onDragEnd={handleDragEnd}
-          onOpen={() => handleExternalOpen(SOCIAL_LINKS.whatsapp.url)}
         >
           <div className="flex h-[50px] w-[50px] items-center justify-center rounded-[13px] border border-white/22 bg-gradient-to-b from-[#2be06f] to-[#199e4b] text-white shadow-[0_8px_18px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.3)] sm:h-[52px] sm:w-[52px]">
             <WhatsAppIcon className="h-7 w-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:h-[31px] sm:w-[31px]" />

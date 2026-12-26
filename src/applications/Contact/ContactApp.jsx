@@ -3,18 +3,19 @@ import gsap from 'gsap'
 import { Check, Copy, ExternalLink, Mail, Phone } from 'lucide-react'
 import { GitHubIcon } from '../GitHub/GitHubIcon'
 import { LinkedInIcon, WhatsAppIcon } from '../../components/Icons/SocialIcons'
+import { SOCIAL_LINKS } from '../../data/portfolioData'
 
 const EMAIL_ADDRESS = 'fenil.patel0706@gmail.com'
-const PHONE_DISPLAY = '+91 9016468138'
+const PHONE_DISPLAY = SOCIAL_LINKS.whatsapp.displayNumber
 const PHONE_TEL = '+919016468138'
-const WHATSAPP_URL = 'https://wa.me/919016468138'
+const WHATSAPP_URL = SOCIAL_LINKS.whatsapp.url
 
 const SOCIAL_ROW = [
   {
     id: 'github',
     label: 'GitHub',
     detail: 'fenil1511',
-    href: 'https://github.com/fenil1511',
+    href: SOCIAL_LINKS.github.url,
     icon: GitHubIcon,
     badgeClass: 'border-white/18 bg-gradient-to-b from-[#24292f] to-[#0d1117] text-white',
     hoverClass: 'hover:border-white/28 hover:bg-white/[0.065]',
@@ -23,7 +24,7 @@ const SOCIAL_ROW = [
     id: 'linkedin',
     label: 'LinkedIn',
     detail: 'Fenil Patel',
-    href: 'https://www.linkedin.com/in/fenil-patel-/',
+    href: SOCIAL_LINKS.linkedin.url,
     icon: LinkedInIcon,
     badgeClass: 'border-white/20 bg-gradient-to-b from-[#0b73db] to-[#084c91] text-white',
     hoverClass: 'hover:border-sky-400/35 hover:bg-sky-500/[0.075]',

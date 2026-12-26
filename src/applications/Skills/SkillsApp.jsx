@@ -122,9 +122,9 @@ export function SkillsApp() {
       className="@container flex h-full min-h-0 flex-col overflow-hidden text-[#F1F5F9]"
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="window-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5">
-        <div className="mx-auto w-full max-w-5xl space-y-5">
-          <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3.5">
+      <div className="window-content min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 pt-5 pb-24 sm:px-8 sm:pt-7 sm:pb-24">
+        <div className="mx-auto w-full max-w-5xl space-y-6">
+          <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-[#F1F5F9]">Technical Skills</h2>
               <p className="mt-1 text-sm text-[#CBD5E1]">
@@ -137,26 +137,26 @@ export function SkillsApp() {
           </header>
 
           {/* Balanced 3-column layout: 3 cols desktop, 2 cols tablet, 1 col mobile */}
-          <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @3xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 @lg:grid-cols-2 @3xl:grid-cols-3">
             {SKILL_CATEGORIES.map((category) => (
               <section
                 key={category.id}
-                className="skill-stage surface-card surface-card-hover flex flex-col rounded-2xl p-4"
+                className="skill-stage surface-card surface-card-hover flex flex-col rounded-2xl p-5"
               >
-                <div className="mb-3 flex items-center gap-2 border-b border-white/[0.08] pb-2.5">
+                <div className="mb-4 flex items-center gap-2.5 border-b border-white/[0.08] pb-3">
                   <span className="rounded-md border border-white/10 bg-[#121622] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-[#38BDF8]">
                     {category.step}
                   </span>
                   <h3 className="text-sm font-semibold text-[#F1F5F9]">{category.title}</h3>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2.5">
                   {category.items.map((skill) => {
                     const ConceptIcon = skill.conceptIcon
                     return (
                       <div
                         key={skill.name}
-                        className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#121622]/65 px-3 py-2.5 transition-colors hover:border-white/14 hover:bg-[#121622]/90"
+                        className="flex items-center gap-3.5 rounded-xl border border-white/[0.06] bg-[#121622]/65 px-3.5 py-3 transition-colors hover:border-white/14 hover:bg-[#121622]/90"
                       >
                         {skill.logo ? (
                           <div

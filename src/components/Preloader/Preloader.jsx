@@ -267,9 +267,8 @@ export function Preloader({ wallpaperImage, onRevealStart, onComplete }) {
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}
-      className={`fixed inset-0 z-[1200] flex flex-col items-center justify-center overflow-hidden bg-[#090B10]/[0.96] backdrop-blur-2xl ${
-        isExiting ? 'pointer-events-none' : 'pointer-events-auto'
-      }`}
+      className={`fixed inset-0 z-[1200] flex flex-col items-center justify-center overflow-hidden bg-[#090B10]/[0.96] backdrop-blur-2xl ${isExiting ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
     >
       {/* Subtle dark indigo / sky ambient lighting matching desktop aesthetic */}
       <div

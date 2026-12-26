@@ -65,7 +65,7 @@ export function LinkedInApp({ onOpenApp }) {
           <a
             href={url}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             onClick={(event) => event.stopPropagation()}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A66C2] px-3.5 py-2 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0b73db]"
           >

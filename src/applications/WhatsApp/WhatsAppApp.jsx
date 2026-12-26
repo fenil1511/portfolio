@@ -70,7 +70,7 @@ export function WhatsAppApp() {
         <a
           href={chatUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
           className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#042411] shadow-sm transition-colors hover:bg-[#31e073]"
         >

@@ -65,7 +65,7 @@ export function GitHubApp({ onOpenApp }) {
           <a
             href={url}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             onClick={(event) => event.stopPropagation()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/18 bg-white/[0.12] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.2]"
           >
