@@ -7,43 +7,57 @@ export function ProjectDetailApp({ app, onOpenApp }) {
 
   return (
     <div
-      className="window-content h-full min-h-0 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-8 text-[#F1F5F9] sm:px-7 sm:pt-6 sm:pb-12"
+      className="window-content h-full min-h-0 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-24 text-[#F1F5F9] sm:px-7 sm:pt-6"
       onClick={(event) => event.stopPropagation()}
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
-          <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#171C2B] text-[#38BDF8]">
-              <FolderKanban className="h-5 w-5" strokeWidth={1.85} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-block rounded-md border border-white/10 bg-[#171C2B] px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
-                  {project.categoryLabel ?? project.type}
-                </span>
-                {project.status && (
-                  <span className="inline-block rounded-md border border-white/[0.08] bg-[#121622]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#94A3B8]">
-                    {project.status}
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-[#F1F5F9]">
-                {project.title}
-              </h2>
-            </div>
-          </div>
-
+        <div className="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <button
             type="button"
             onClick={(event) => {
               event.stopPropagation()
               onOpenApp('projects', 'dock-projects')
             }}
-            className="btn-secondary inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium sm:min-h-0"
+            className="btn-secondary inline-flex min-h-[38px] shrink-0 self-start items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium sm:order-2 sm:min-h-0 sm:self-auto"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>All Projects</span>
           </button>
+
+          <div className="flex w-full min-w-0 flex-col gap-2.5 sm:order-1 sm:flex-1 sm:flex-row sm:items-start sm:gap-3.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:contents">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#171C2B] text-[#38BDF8] sm:mt-0.5 sm:h-11 sm:w-11">
+                <FolderKanban className="h-5 w-5" strokeWidth={1.85} />
+              </div>
+
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:hidden">
+                <span className="inline-block whitespace-nowrap rounded-md border border-white/10 bg-[#171C2B] px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                  {project.categoryLabel ?? project.type}
+                </span>
+                {project.status && (
+                  <span className="inline-block whitespace-nowrap rounded-md border border-white/[0.08] bg-[#121622]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#94A3B8]">
+                    {project.status}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="hidden flex-wrap items-center gap-2 sm:flex">
+                <span className="inline-block whitespace-nowrap rounded-md border border-white/10 bg-[#171C2B] px-2.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                  {project.categoryLabel ?? project.type}
+                </span>
+                {project.status && (
+                  <span className="inline-block whitespace-nowrap rounded-md border border-white/[0.08] bg-[#121622]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#94A3B8]">
+                    {project.status}
+                  </span>
+                )}
+              </div>
+              <h2 className="w-full text-lg font-semibold leading-snug tracking-tight text-[#F1F5F9] sm:mt-2 sm:text-xl">
+                {project.title}
+              </h2>
+            </div>
+          </div>
         </div>
 
         <section className="surface-card rounded-xl p-4">

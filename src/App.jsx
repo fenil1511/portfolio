@@ -29,12 +29,12 @@ function loadInitialWallpaper() {
 }
 
 function loadInitialWidgetsVisible() {
-  if (typeof window === 'undefined') return true
+  if (typeof window === 'undefined') return false
   try {
     const saved = window.localStorage.getItem(WIDGETS_STORAGE_KEY)
-    return saved === null ? true : saved === 'true'
+    return saved === 'true'
   } catch {
-    return true
+    return false
   }
 }
 

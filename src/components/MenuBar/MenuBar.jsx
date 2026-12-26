@@ -26,7 +26,7 @@ export function MenuBar({
   activeApp,
   openCount,
   ambientGlow,
-  showWidgets = true,
+  showWidgets = false,
   wallpapers = [],
   wallpaperId,
   onSelectWallpaper,

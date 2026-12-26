@@ -295,7 +295,7 @@ function DesktopShortcut({
 export function Desktop({
   children,
   ambientGlow,
-  showWidgets = true,
+  showWidgets = false,
   startupReady = true,
   wallpaperId,
   hasOpenWindows,
@@ -350,6 +350,11 @@ export function Desktop({
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      const menuBars = Array.from(root.querySelectorAll('[data-startup-menubar]')).filter(Boolean)
+      const heroes = Array.from(root.querySelectorAll('[data-startup-hero]')).filter(Boolean)
+      const items = Array.from(root.querySelectorAll('[data-startup-item]')).filter(Boolean)
+      const docks = Array.from(root.querySelectorAll('[data-startup-dock]')).filter(Boolean)
+
       if (wallpaperRef.current) {
         tl.fromTo(
           wallpaperRef.current,
@@ -358,36 +363,44 @@ export function Desktop({
           0,
         )
       }
-      tl.fromTo(
-        '[data-startup-menubar]',
-        { y: -8, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.28, clearProps: 'transform,opacity' },
-        0.04,
-      )
-      tl.fromTo(
-        '[data-startup-hero]',
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.34, clearProps: 'transform,opacity' },
-        0.08,
-      )
-      tl.fromTo(
-        '[data-startup-item]',
-        { y: 10, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.3,
-          stagger: 0.032,
-          clearProps: 'transform,opacity',
-        },
-        0.12,
-      )
-      tl.fromTo(
-        '[data-startup-dock]',
-        { y: 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.34, clearProps: 'transform,opacity' },
-        0.18,
-      )
+      if (menuBars.length > 0) {
+        tl.fromTo(
+          menuBars,
+          { y: -8, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.28, clearProps: 'transform,opacity' },
+          0.04,
+        )
+      }
+      if (heroes.length > 0) {
+        tl.fromTo(
+          heroes,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.34, clearProps: 'transform,opacity' },
+          0.08,
+        )
+      }
+      if (items.length > 0) {
+        tl.fromTo(
+          items,
+          { y: 10, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.3,
+            stagger: 0.032,
+            clearProps: 'transform,opacity',
+          },
+          0.12,
+        )
+      }
+      if (docks.length > 0) {
+        tl.fromTo(
+          docks,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.34, clearProps: 'transform,opacity' },
+          0.18,
+        )
+      }
     }, root)
 
     return () => ctx.revert()
@@ -399,33 +412,39 @@ export function Desktop({
     if (prefersReduced) return undefined
 
     const ctx = gsap.context(() => {
-      gsap.to(orbOneRef.current, {
-        x: 55,
-        y: -36,
-        scale: 1.08,
-        duration: 14,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      })
-      gsap.to(orbTwoRef.current, {
-        x: -60,
-        y: 42,
-        scale: 1.12,
-        duration: 18,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      })
-      gsap.to(orbThreeRef.current, {
-        x: 34,
-        y: 28,
-        scale: 1.05,
-        duration: 16,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      })
+      if (orbOneRef.current) {
+        gsap.to(orbOneRef.current, {
+          x: 55,
+          y: -36,
+          scale: 1.08,
+          duration: 14,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      }
+      if (orbTwoRef.current) {
+        gsap.to(orbTwoRef.current, {
+          x: -60,
+          y: 42,
+          scale: 1.12,
+          duration: 18,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      }
+      if (orbThreeRef.current) {
+        gsap.to(orbThreeRef.current, {
+          x: 34,
+          y: 28,
+          scale: 1.05,
+          duration: 16,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      }
     }, desktopRef)
 
     return () => ctx.revert()
@@ -628,23 +647,6 @@ export function Desktop({
         className="desktop-grain pointer-events-none absolute inset-0 opacity-[0.028]"
       />
 
-      {/* Secondary desktop clock (shown when desktop widgets are hidden to avoid duplicate clocks) */}
-      {!showWidgets && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed right-5 top-12 z-[4] hidden text-right transition-opacity duration-500 sm:right-7 sm:top-14 sm:block ${
-            hasOpenWindows ? 'opacity-20' : 'opacity-90'
-          }`}
-        >
-          <div className="whitespace-nowrap text-xl font-light leading-none tracking-[-0.02em] text-[#F1F5F9]/90 tabular-nums drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)] sm:text-[26px]">
-            {clock.time}
-          </div>
-          <p className="mt-1 text-[10.5px] font-medium tabular-nums tracking-wide text-[#CBD5E1]/75 sm:text-[11.5px]">
-            {clock.fullDate}
-          </p>
-        </div>
-      )}
-
       {/* Primary hero name and headline (tablet & desktop — unchanged) */}
       <div
         data-startup-hero
@@ -661,9 +663,10 @@ export function Desktop({
         </p>
       </div>
 
-      {/* Optional minimal macOS-inspired desktop widgets (tablet & desktop) */}
-      {showWidgets && !isMobile && (
+      {/* Optional minimal macOS-inspired desktop widgets (hidden by default, toggle via View menu) */}
+      {!isMobile && (
         <DesktopWidgets
+          visible={showWidgets}
           clock={clock}
           hasOpenWindows={hasOpenWindows}
           onHide={onToggleWidgets}
@@ -678,12 +681,9 @@ export function Desktop({
           }`}
           aria-label="Mobile desktop"
         >
-          {/* Compact centered clock + hero */}
-          <div className="mt-3 flex flex-col items-center text-center sm:hidden">
-            <div className="text-[13px] font-light tracking-wide text-[#CBD5E1]/85 tabular-nums drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-              {clock.time} &middot; {clock.menuDate}
-            </div>
-            <h1 className="mt-2 bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0] to-[#CBD5E1]/85 bg-clip-text text-[clamp(2rem,10vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-transparent drop-shadow-[0_10px_24px_rgba(0,0,0,0.72)]">
+          {/* Compact centered hero (clock lives solely in the top menu bar) */}
+          <div className="mt-[20vh] flex flex-col items-center text-center sm:hidden">
+            <h1 className="bg-gradient-to-b from-[#F1F5F9] via-[#E2E8F0] to-[#CBD5E1]/85 bg-clip-text text-[clamp(2rem,10vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-transparent drop-shadow-[0_10px_24px_rgba(0,0,0,0.72)]">
               {PROFILE.name}
             </h1>
             <p className="mt-1.5 max-w-[280px] text-[12px] font-normal leading-snug tracking-[0.02em] text-[#CBD5E1]/90 drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
@@ -692,7 +692,7 @@ export function Desktop({
           </div>
 
           {/* Organized folder & social shortcut grids — zero overlap even at 320px */}
-          <div className="my-auto flex w-full flex-col items-center gap-5 pt-4">
+          <div className="my-auto flex w-full flex-col items-center gap-7 pt-6">
             <div className="grid w-full max-w-[340px] grid-cols-2 gap-x-3 gap-y-4">
               {DESKTOP_FOLDERS.map((folder) => (
                 <button
@@ -721,7 +721,11 @@ export function Desktop({
               ))}
             </div>
 
-            <div className="flex w-full max-w-[300px] items-center justify-center gap-5">
+            <div className="flex w-full max-w-[300px] flex-col items-center gap-2.5 border-t border-white/[0.08] pt-4">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#94A3B8]/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                Links
+              </span>
+              <div className="flex w-full items-center justify-center gap-5">
               <button
                 type="button"
                 data-launch-origin="desktop-github"
@@ -766,6 +770,7 @@ export function Desktop({
                   WhatsApp
                 </span>
               </button>
+              </div>
             </div>
           </div>
         </div>
